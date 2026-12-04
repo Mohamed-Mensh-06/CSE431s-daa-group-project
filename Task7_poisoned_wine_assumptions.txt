@@ -1,0 +1,180 @@
+TASK 7 - POISONED WINE: ASSUMPTIONS AND DECISIONS
+=================================================
+
+Task summary
+------------
+One of 1,000 wine barrels is poisoned. Any amount of poison causes death
+exactly 30 days after tasting. A king has a feast in five weeks and may use
+ten testers. The task is to determine whether he can identify the barrel in
+time, whether eight testers would also suffice, and to construct testing plans
+that identify the poisoned barrel.
+
+Function:  designWineTests(testers: int) -> (possible: bool, schedule, decoder)
+Required technique: Divide and Conquer
+
+The statement leaves several details unspecified. Each is listed below with
+the decision adopted.
+
+
+-------------------------------------------------------
+A. DERIVED FROM THE TEXT
+-------------------------------------------------------
+
+A1. Only one round of testing is possible.
+    - Five weeks = 35 days; the poison acts at exactly 30 days.
+    - Only 5 days of slack remain, so a second round cannot finish in time.
+    - All tasting therefore happens at once (day 0), and results are read at
+      day 30.
+    - Underlying assumptions: testing starts at day 0, and "five weeks" means
+      35 days counted from that moment.
+    - Decision: confirmed.
+
+
+-------------------------------------------------------
+B. PROBLEM MODEL ASSUMPTIONS
+-------------------------------------------------------
+
+B1. Exactly one poisoned barrel.
+    - "One of 1,000" is read as exactly one (not zero, not several).
+    - Barrels are numbered 0 to 999.
+    - The 1,000 barrels fit within the 2^10 = 1,024 possible outcomes of ten
+      testers, leaving spare capacity.
+    - Decision: confirmed.
+
+B2. Tester outcomes are strictly binary.
+    - Each tester either dies or survives.
+    - No partial effects, early or late deaths, false positives or false
+      negatives, or dilution threshold.
+
+B3. Sample size is irrelevant.
+    - Any amount of poison is lethal, so a small sip from each barrel
+      suffices.
+    - A tester may drink from arbitrarily many barrels.
+    - There is no shortage of wine.
+
+B4. Mixing does not alter the poison.
+    - Mixing samples from several barrels does not weaken, neutralize or
+      otherwise change the poison.
+
+B5. Testers are reliable and available.
+    - All testers (ten, or eight) are available at the start and follow the
+      plan.
+    - No tester dies for unrelated reasons.
+    - Testers cannot be reused (see A1).
+
+B6. Testers are the only source of information.
+    - No other way to inspect, filter or test the wine.
+    - No cost or ethical constraints beyond the number of testers.
+
+B7. Death implies the poisoned barrel was in the tester's mix.
+    - A tester dies if and only if their mix contained the poisoned barrel.
+    - All tasting happens together, and all deaths are observed reliably
+      before the feast.
+
+B8. Tester deaths do not matter to the king.
+    - Identification only has to be complete before the feast; testers need
+      not survive.
+
+
+-------------------------------------------------------
+C. DEFINITION AND SCOPE
+-------------------------------------------------------
+
+C1. Meaning of "possible".
+    - Deterministic identification, guaranteed in the worst case.
+    - Not probabilistic and not average-case.
+
+C2. The eight-tester question.
+    - The question is answered yes/no with justification.
+    - The function returns possible = False when no valid plan exists. No
+      partial or probabilistic plan is produced.
+    - Justification: 2^8 = 256 < 1,000, so eight testers cannot distinguish
+      all barrels.
+
+C3. Generalization of the parameter.
+    - The barrel count is fixed at 1,000; `testers` is a parameter.
+    - Feasibility is decided for any `testers` value by the condition
+      2^testers >= 1000 (true for 10 testers, since 1,024 >= 1,000; false for
+      8 testers, since 256 < 1,000). The values 10 and 8 are not hard-coded.
+
+
+-------------------------------------------------------
+D. INTERFACE AND OUTPUT FORMAT
+-------------------------------------------------------
+
+D1. schedule
+    - A list of length `testers`.
+    - schedule[i] is the sorted list of barrel indices that tester i drinks
+      from (tester indices 0 .. testers-1).
+
+D2. decoder
+    - A function taking a collection (set or list) of the indices of the
+      testers who died and returning the index of the poisoned barrel.
+    - One input format is sufficient; a bit-vector is optional.
+
+D3. Edge cases
+    - testers <= 0: return (False, None, None). "Not possible" is a valid
+      result, not an error.
+    - possible = False (for example, 8 testers): schedule = None and
+      decoder = None.
+    - Decoder, valid outcomes: an empty set of deaths is valid. Exactly one
+      barrel is poisoned (B1), so if no tester dies, the poisoned barrel is
+      the one no tester drank from: barrel 0.
+    - Decoder, invalid outcomes: raise ValueError when
+        (a) a death pattern decodes to a number >= 1000 (outcomes
+            1,000..1,023 are unreachable), or
+        (b) a reported tester index is outside 0 .. testers-1.
+      An exception is used instead of returning None so that errors are not
+      silently hidden.
+
+
+-------------------------------------------------------
+E. DIVIDE AND CONQUER
+-------------------------------------------------------
+
+E1. Application to a single round.
+    - A sequential halving search would need multiple rounds, which is not
+      allowed (see A1).
+    - Divide and conquer is therefore applied to constructing the schedule
+      and to decoding, not to a sequential search. The barrel range is
+      recursively split in half, with one tester per split level.
+
+E2. Strictness of the requirement.
+    - A recursive splitting construction is required; plain binary encoding
+      alone is not treated as sufficient.
+
+    Construction:
+      build(barrels, testers):
+        - Base case: a single barrel needs no further testers.
+        - Divide: split the barrel range into a lower half and an upper half.
+        - The top tester (current most significant bit) drinks from every
+          barrel in the upper half.
+        - Conquer: recurse on each half with one fewer tester.
+
+    Decoder (mirrors the recursion):
+        - If the top tester died, the poisoned barrel is in the upper half;
+          otherwise it is in the lower half.
+        - Recurse on the chosen half with the remaining testers and combine
+          the results.
+
+    Note: the recursion yields the same assignment as binary encoding
+    (tester i drinks barrel b if and only if bit i of b is set). The
+    divide-and-conquer structure lies in halving the barrel range and
+    combining results in the decoder.
+
+
+-------------------------------------------------------
+F. SUMMARY OF DECISIONS
+-------------------------------------------------------
+
+[x] Single-round / 35-day timing interpretation confirmed (A1)
+[x] Exactly one poisoned barrel, numbered 0..999, confirmed (B1)
+[x] Formats of schedule and decoder fixed (D1, D2)
+[x] Edge-case handling decided (D3)
+[x] Divide and Conquer enforced via recursive construction (E1, E2)
+
+Interpretation statement:
+The task is interpreted as a single-round, worst-case-guaranteed
+identification with exactly one poisoned barrel, binary outcomes per tester,
+and no loss of potency from mixing. Divide and Conquer is realized by
+recursively splitting the barrel range in half, one tester per split level.
