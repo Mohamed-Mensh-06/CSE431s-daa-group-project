@@ -1,4 +1,4 @@
-# EED461 - Design and Analysis of Algorithms
+# CSE431s - Design and Analysis of Algorithms
 # Task 4: Point Coloring
 # Technique: Iterative Improvement
 #
