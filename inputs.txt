@@ -1,8 +1,0 @@
-Test 1: n = 3 
-minMoves = 5,  toggles = [3, 1, 3, 2, 3]
-
-Test 2: n = 4 
-minMoves = 10, toggles = [3, 4, 1, 4, 3, 4, 2, 4, 3, 4]
-
-Test 3: n = 1 
-minMoves = 1,  toggles = [1]
