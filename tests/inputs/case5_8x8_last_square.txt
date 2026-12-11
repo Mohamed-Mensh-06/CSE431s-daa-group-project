@@ -1,0 +1,3 @@
+# Task 8 test input: 8 x 8 board, missing square in the bottom-right corner
+# format: n  missingRow  missingCol   (board is 2^n x 2^n, zero-based indices)
+3 7 7

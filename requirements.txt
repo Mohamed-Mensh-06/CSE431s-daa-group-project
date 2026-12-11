@@ -1,0 +1,2 @@
+matplotlib>=3.5   # only for --png/--show and make_figures.py
+pillow>=9.0       # only for make_figures.py (terminal screenshots)
