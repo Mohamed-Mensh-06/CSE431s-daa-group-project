@@ -23,23 +23,13 @@ bool invalid(int n, char checkCoins[]) {
 }
 
 int pickHead(int n, char coins[]) {
-    int fallback = -1;
     for (int i = 0; i < n; i++) {
         if (coins[i] == 'h') {
-            if (fallback == -1) fallback = i;
-
-            bool leftHead = (i - 1 >= 0 && coins[i - 1] == 'h');
-            bool rightHead = (i + 1 < n && coins[i + 1] == 'h');
-
-            // Prefer an 'h' that won't turn an adjacent 'h' into 't'
-            if (!leftHead && !rightHead) {
-                return i;
-            }
+            return i;
         }
     }
-    return fallback;
+    return -1;
 }
-
 void removeCoins(int n, char coins[]) { // -> (possible: bool, flips: int[])
     if (!invalid(n, coins)) {
         cout << "possible: True\n";
@@ -72,12 +62,16 @@ void removeCoins(int n, char coins[]) { // -> (possible: bool, flips: int[])
 
 int main() {
     int n;
+    cout << "enter Number of coins: ";
+
     cin >> n;
+
 
     if (n <= 0) {
         cout << "invalid input\n";
         return 0;
     }
+    cout<<"enter coins (eg. t h h h): ";
 
     char coins[n];
     for (int i = 0; i < n; i++) {
