@@ -1,0 +1,11 @@
+# Test 1: Minimum valid board (n = 2)
+2 0 0 0 1
+
+# Test 2: 4x4 board forcing backtracking
+4 3 1 2 3
+
+# Test 3: Odd board (n = 5), impossible
+5 1 1 2 3
+
+# Test 4: Maximum board (n = 8)
+8 0 0 7 6
