@@ -55,6 +55,8 @@ int solveDP(long long remaining) {
     return best;
 }
 
+// Required function: breakAllSquares(n) -> removedToothpicks: (row, col)[]
+// Coordinate convention (alternating rows, 0-based):
 //   Even rows (0, 2, ..., 2n):     horizontal toothpicks, col = 0 .. n-1
 //   Odd  rows (1, 3, ..., 2n - 1): vertical toothpicks,   col = 0 .. n
 vector<pair<int, int>> breakAllSquares(int n) {
@@ -67,6 +69,7 @@ vector<pair<int, int>> breakAllSquares(int n) {
     memo.clear();
     choice.clear();
 
+    // Step 1: Index all toothpicks row by row
     // id[row][col] gives the integer ID of the toothpick at (row, col)
     vector<vector<int>> id(2 * n + 1, vector<int>(n + 1, -1));
     for (int row = 0; row <= 2 * n; row++) {
@@ -151,23 +154,35 @@ bool verifySolution(int n, const vector<pair<int, int>>& removed) {
 }
 
 int main() {
-    vector<int> testCases = {1, 2, 3, 4};
-
-    for (int n : testCases) {
-        vector<pair<int, int>> removed = breakAllSquares(n);
-
-        cout << "Enter board size n: " << n << "\n";
-        cout << "Total squares: " << squareEdges.size() << "\n";
-        cout << "Minimum toothpicks removed: " << removed.size() << "\n";
-        cout << "DP states computed: " << memo.size() << "\n";
-        cout << "Removed toothpicks (row, col): ";
-        for (size_t i = 0; i < removed.size(); i++) {
-            cout << "(" << removed[i].first << ", " << removed[i].second << ")";
-            if (i + 1 < removed.size()) cout << ", ";
-        }
-        cout << "\n";
-        cout << "All squares broken: " << (verifySolution(n, removed) ? "True" : "False") << "\n\n";
+    int n;
+    cout << "Enter board size n: ";
+    if (!(cin >> n)) {
+        cout << "Invalid input.\n";
+        return 1;
     }
+
+    if (n <= 0) {
+        cout << "Invalid input: n must be a positive integer.\n";
+        return 0;
+    }
+
+    if (n > 5) {
+        cout << "Board size n > 5 exceeds 64-bit bitmask limit (supported range: 1 to 5).\n";
+        return 0;
+    }
+
+    vector<pair<int, int>> removed = breakAllSquares(n);
+
+    cout << "Total squares: " << squareEdges.size() << "\n";
+    cout << "Minimum toothpicks removed: " << removed.size() << "\n";
+    cout << "DP states computed: " << memo.size() << "\n";
+    cout << "Removed toothpicks (row, col): ";
+    for (size_t i = 0; i < removed.size(); i++) {
+        cout << "(" << removed[i].first << ", " << removed[i].second << ")";
+        if (i + 1 < removed.size()) cout << ", ";
+    }
+    cout << "\n";
+    cout << "All squares broken: " << (verifySolution(n, removed) ? "True" : "False") << "\n";
 
     return 0;
 }

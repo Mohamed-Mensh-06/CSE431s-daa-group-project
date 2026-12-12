@@ -42,11 +42,11 @@ For any $k \times k$ square starting at cell `(r, c)` (for `j = 0 .. k - 1`):
 
 ---
 
-## Assumptions
+## Assumptions & Input Validation
 
-* $1 \le n \le 5$. An $n \times n$ board has $S = \frac{n(n+1)(2n+1)}{6}$ total squares ($S \le 55$ for $n \le 5$), so the set of remaining intact squares fits inside a single 64-bit integer (`long long`).
-* For $n \le 0$, `breakAllSquares(n)` returns an empty list `{}`.
-* When multiple minimum-size solutions exist, the function returns one valid optimal set.
+* **Supported range:** $1 \le n \le 5$. An $n \times n$ board has $S = \frac{n(n+1)(2n+1)}{6}$ total squares ($S \le 55$ for $n \le 5$), so the set of remaining intact squares fits inside a single 64-bit integer (`long long`).
+* **Edge cases:** `breakAllSquares(n)` returns an empty list `{}` for $n \le 0$. The interactive CLI in `main()` validates user input and rejects non-integer values, $n \le 0$, and $n > 5$ with clear error messages.
+* **Non-uniqueness:** When multiple minimum-size solutions exist, the function returns one valid optimal set.
 
 ---
 
@@ -84,30 +84,19 @@ In practice, $K \ll 2^S$ because branching on the first intact $1 \times 1$ squa
 Compile with any C++17 compiler (GCC / Clang / MinGW):
 
 ```bash
-g++ -std=c++17 -O2 -Wall -Wextra task6_killing_squares_v2.cpp -o task6
+g++ -std=c++17 -O2 -Wall -Wextra task6_killing_squares_final.cpp -o task6
 ./task6
 ```
 
 On Windows (PowerShell / MinGW):
 ```powershell
-g++ -std=c++17 -O2 -Wall -Wextra task6_killing_squares_v2.cpp -o task6.exe
+g++ -std=c++17 -O2 -Wall -Wextra task6_killing_squares_final.cpp -o task6.exe
 .\task6.exe
 ```
 
----
+When prompted, enter a board size `n` between `1` and `5`.
 
-## Verified Test Cases
-
-The program runs test cases for $n = 1, 2, 3, 4$ and verifies each result independently by checking every square of size $1 \times 1$ up to $n \times n$.
-
-| Input (`n`) | Total Squares (`S`) | Min Removed | DP States (`K`) | Removed Coordinates `(row, col)` | Verified |
-| :---: | :---: | :---: | :---: | :--- | :---: |
-| `1` | 1 | **1** | 1 | `(0, 0)` | `True` |
-| `2` | 5 | **3** | 9 | `(0, 0), (0, 1), (3, 1)` | `True` |
-| `3` | 14 | **6** | 122 | `(0, 0), (0, 1), (2, 2), (4, 0), (2, 1), (5, 2)` | `True` |
-| `4` | 30 | **9** | 3,597 | `(2, 0), (0, 1), (2, 2), (2, 3), (4, 1), (6, 0), (4, 2), (6, 3), (7, 2)` | `True` |
-
-### Sample Console Output
+### Interactive Usage Example
 
 ```text
 Enter board size n: 2
@@ -118,9 +107,32 @@ Removed toothpicks (row, col): (0, 0), (0, 1), (3, 1)
 All squares broken: True
 ```
 
+Invalid input handling:
+```text
+Enter board size n: 0
+Invalid input: n must be a positive integer.
+```
+```text
+Enter board size n: 6
+Board size n > 5 exceeds 64-bit bitmask limit (supported range: 1 to 5).
+```
+
+---
+
+## Verified Test Cases
+
+Each test case was run interactively and checked by `verifySolution()`, which independently verifies that every square of size $1 \times 1$ up to $n \times n$ has at least one removed perimeter toothpick.
+
+| Input (`n`) | Total Squares (`S`) | Min Removed | DP States (`K`) | Removed Coordinates `(row, col)` | Verified |
+| :---: | :---: | :---: | :---: | :--- | :---: |
+| `1` | 1 | **1** | 1 | `(0, 0)` | `True` |
+| `2` | 5 | **3** | 9 | `(0, 0), (0, 1), (3, 1)` | `True` |
+| `3` | 14 | **6** | 122 | `(0, 0), (0, 1), (2, 2), (4, 0), (2, 1), (5, 2)` | `True` |
+| `4` | 30 | **9** | 3,597 | `(2, 0), (0, 1), (2, 2), (2, 3), (4, 1), (6, 0), (4, 2), (6, 3), (7, 2)` | `True` |
+
 ---
 
 ## Files
 
-* `task6_killing_squares_v2.cpp` — C++17 Dynamic Programming solver (`breakAllSquares`) and independent verifier (`verifySolution`).
-* `README.md` — Task documentation, build instructions, and verified test results.
+* `task6_killing_squares_final.cpp` — Interactive C++17 Dynamic Programming solver (`breakAllSquares`) and independent verifier (`verifySolution`).
+* `README.md` — Task documentation, build/run instructions, and verified test results.
